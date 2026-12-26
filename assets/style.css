@@ -587,7 +587,7 @@ a { color: inherit; }
 
 .notes { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.72; }
 .notes p { margin: 0 0 1.1em; }
-.notes a { color: var(--accent); text-underline-offset: 2px; }
+.notes a { color: var(--fg); text-decoration-color: var(--accent); text-underline-offset: 2px; }
 
 .download { display: inline-block; margin-top: 1rem; color: var(--muted); font-size: 0.875rem; }
 
