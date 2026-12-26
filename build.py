@@ -16,7 +16,7 @@ import shutil
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 import thumbnails
 from episodes_io import (ROOT, load_episodes, load_podcast, load_transcript, load_visuals,
@@ -711,15 +711,16 @@ def main():
     if not thumbnails.available():
         print("  Pillow missing — serving full-size covers", file=sys.stderr)
 
-    for asset in ASSETS.iterdir():
-        shutil.copy2(asset, OUT / asset.name)
+    shutil.copytree(ASSETS, OUT, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns(".DS_Store"))
 
     (OUT / podcast["feed_path"].lstrip("/")).write_text(build_feed(podcast, eps))
     (OUT / "index.html").write_text(build_index(podcast, eps, visuals, thumbs))
 
     transcribed = 0
     for ep in eps:
-        d = OUT / "e" / ep["slug"]
+        # Slugs are URL-encoded; the server decodes the URL before it looks for the file
+        d = OUT / "e" / unquote(ep["slug"])
         d.mkdir(parents=True)
         (d / "index.html").write_text(build_episode_page(podcast, ep, visuals, thumbs))
         tr = load_transcript(ep["slug"])
